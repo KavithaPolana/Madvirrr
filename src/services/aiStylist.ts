@@ -9,6 +9,7 @@ export interface StylistAdapter {
 export interface StylistAnalysis {
   message: string;
   comingSoonCategory?: string;
+  outOfCollection?: boolean;
   recommendations: StylistRecommendation[];
 }
 
@@ -118,6 +119,9 @@ function getDeterministicRecommendations(prompt: string): StylistRecommendation[
   return recommendations.slice(0, 3);
 }
 
+const OUT_OF_COLLECTION_PATTERN =
+  /\b(marriage|wedding|bridal|groom|bride|dress|dresses|gown|lehenga|saree|sari|kurti|kurta|sherwani|suit|suits|tuxedo|ethnic|traditional|festive|shining|sequin|shoes|sneakers|footwear|cap|shorts|skirt)\b/i;
+
 export async function analyzeStylistQuery(prompt: string): Promise<StylistAnalysis> {
   const cleaned = prompt.trim();
   // Check if customer specifically asked for an unavailable / Coming Soon category (not t-shirts)
@@ -144,6 +148,15 @@ export async function analyzeStylistQuery(prompt: string): Promise<StylistAnalys
           occasion: 'Available Alternative · T-Shirts',
         },
       ],
+    };
+  }
+
+  if (!isAskingForTee && OUT_OF_COLLECTION_PATTERN.test(cleaned)) {
+    return {
+      outOfCollection: true,
+      message:
+        `We do not carry "${cleaned}" (wedding/marriage dresses, ethnic wear, footwear, or accessories) in MADVIRA's collection. MADVIRA currently stocks 260 GSM Oversized Graphic T-Shirts, with Shirts, Polos, Hoodies, Jackets, Cargos, Jeans, Sweatwear, Tracks & Gym Wear coming soon.`,
+      recommendations: getDeterministicRecommendations('regular'),
     };
   }
 

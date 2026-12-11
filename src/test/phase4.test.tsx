@@ -139,6 +139,9 @@ describe('Phase 4 AI Virtual Trial Room, AI Stylist & Account Dashboard', () => 
     await waitFor(() => {
       expect(screen.getAllByRole('button', { name: /Quick Add \(M\)/i }).length).toBeGreaterThan(0);
     });
+
+    const marriageRes = await analyzeStylistQuery('i want one shining dress for my marriage');
+    expect(marriageRes.outOfCollection).toBe(true);
   });
 
   it('renders AccountPage sections and keeps session addresses out of localStorage', () => {

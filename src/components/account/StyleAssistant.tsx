@@ -14,6 +14,7 @@ interface ChatTurn {
   text: string;
   options?: string[];
   comingSoonCategory?: string;
+  outOfCollection?: boolean;
   recommendations?: StylistRecommendation[];
 }
 
@@ -110,6 +111,7 @@ export function StyleAssistant() {
             role: 'assistant',
             text: analysis.message,
             comingSoonCategory: analysis.comingSoonCategory,
+            outOfCollection: analysis.outOfCollection,
             recommendations: analysis.recommendations,
           },
         ]);
@@ -151,6 +153,7 @@ export function StyleAssistant() {
           role: 'assistant',
           text: analysis.message,
           comingSoonCategory: analysis.comingSoonCategory,
+          outOfCollection: analysis.outOfCollection,
           recommendations: analysis.recommendations,
         },
       ]);
@@ -212,31 +215,35 @@ export function StyleAssistant() {
             key={turn.id}
             className={`space-y-2.5 ${turn.role === 'user' ? 'text-right' : 'text-left'}`}
           >
-            {turn.comingSoonCategory ? (
+            {turn.comingSoonCategory || turn.outOfCollection ? (
               <div className="max-w-xl rounded-xl border-2 border-[#C25E44] bg-[#F6F3EC] p-4 space-y-3 text-left shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest bg-[#C25E44] text-white rounded-full">
-                    Out of Stock · Coming Soon
+                    {turn.comingSoonCategory ? 'Out of Stock · Coming Soon' : 'Not in Collection'}
                   </span>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#163A34]">
                     Live Inventory Check
                   </span>
                 </div>
                 <h4 className="text-sm font-black uppercase tracking-wide text-[#163A34]">
-                  {turn.comingSoonCategory} — Currently Unavailable
+                  {turn.comingSoonCategory
+                    ? `${turn.comingSoonCategory} — Currently Unavailable`
+                    : 'Outside Current MADVIRA Collection'}
                 </h4>
                 <p className="text-xs leading-relaxed text-[#163A34]/90 font-medium">
                   {turn.text}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => openNotifyModal(turn.comingSoonCategory!)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider bg-[#C25E44] text-white rounded-full hover:bg-[#163A34] transition-colors"
-                  >
-                    <Bell className="h-3.5 w-3.5" />
-                    Notify Me · {turn.comingSoonCategory}
-                  </button>
+                  {turn.comingSoonCategory && (
+                    <button
+                      type="button"
+                      onClick={() => openNotifyModal(turn.comingSoonCategory!)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider bg-[#C25E44] text-white rounded-full hover:bg-[#163A34] transition-colors"
+                    >
+                      <Bell className="h-3.5 w-3.5" />
+                      Notify Me · {turn.comingSoonCategory}
+                    </button>
+                  )}
                   {turn.recommendations && turn.recommendations.length > 0 && (
                     <button
                       type="button"
@@ -282,7 +289,8 @@ export function StyleAssistant() {
               </div>
             )}
 
-            {turn.recommendations && (!turn.comingSoonCategory || revealedAlternatives[turn.id]) && (
+            {turn.recommendations &&
+              (!turn.comingSoonCategory && !turn.outOfCollection || revealedAlternatives[turn.id]) && (
               <div className="grid grid-cols-1 gap-3 pt-1">
                 {turn.recommendations.map((rec) => {
                   const product = PRODUCTS.find((p) => p.id === rec.productId);
