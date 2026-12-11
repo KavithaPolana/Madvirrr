@@ -175,7 +175,7 @@ async function runHuggingFaceFreeVton({ personImageDataUrl, garmentImageUrl, pro
 }
 
 async function runGeminiTextStylist(prompt) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   const catalogContext = [
     { id: '6aa3f4bfe299c7decc1f5cdb', name: 'Lunar Phoenix', color: 'Black', price: 1499, sizes: 'S-XXL' },
     { id: '6aa3f201e299c7decc1f5bf2', name: 'Sunset Elephant', color: 'Off-White', price: 1499, sizes: 'S-XXL' },
@@ -183,17 +183,20 @@ async function runGeminiTextStylist(prompt) {
     { id: '6a844c7b34477a561005eaf0', name: 'Eastern Beast Tee', color: 'Light Grey', price: 1499, sizes: 'S-XXL' },
   ];
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: `You are the MADVIRA fashion stylist.
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+  let res = null;
+  for (const model of models) {
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: `You are the MADVIRA fashion stylist.
 In-Stock Category (LIVE NOW): TSHIRTS — ${JSON.stringify(catalogContext)}.
 Coming Soon Categories (OUT OF STOCK RIGHT NOW): SHIRTS, POLOS, CARGOS, JEANS, HOODIES, SWEATWEAR, TRACKS, JACKETS, GYM WEAR.
 Rules:
@@ -201,17 +204,19 @@ Rules:
 2. If the user asks for "regular wear" or "everyday casual", present up to 3 in-stock options from the catalog so the customer can choose.
 3. Never invent products, prices, or claim T-shirts are gym wear/shirts.
 User preferences: "${prompt}". Return ONLY a valid JSON array of objects with keys: productId, reason, pairingTip, occasion.`,
-              },
-            ],
-          },
-        ],
-        generationConfig: { responseMimeType: 'application/json' },
-      }),
-    }
-  );
+                },
+              ],
+            },
+          ],
+          generationConfig: { responseMimeType: 'application/json' },
+        }),
+      }
+    );
+    if (res.ok) break;
+  }
 
-  if (!res.ok) {
-    throw new Error(`Gemini stylist error ${res.status}`);
+  if (!res || !res.ok) {
+    throw new Error(`Gemini stylist error ${res?.status || 'network'}`);
   }
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -358,7 +363,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readBody(req);
       if (!process.env.GEMINI_API_KEY) {
-        return sendJson(res, 503, { error: 'GEMINI_API_KEY not set' });
+        return sendJson(res, 200, { recommendations: [], provider: 'local-stylist-fallback' });
       }
       if (body.query && !body.prompt) {
         const apiKey = process.env.GEMINI_API_KEY;
@@ -403,9 +408,10 @@ const server = http.createServer(async (req, res) => {
 
       const recommendations = await runGeminiTextStylist(String(body.prompt || ''));
       return sendJson(res, 200, { recommendations, provider: 'gemini-2.5-flash-free' });
-    } catch (err) {
-      return sendJson(res, 500, {
-        error: err instanceof Error ? err.message : 'Stylist error',
+    } catch {
+      return sendJson(res, 200, {
+        recommendations: [],
+        provider: 'local-stylist-fallback',
       });
     }
   }
