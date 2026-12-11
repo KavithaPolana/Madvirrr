@@ -24,7 +24,7 @@ export function SupportPage() {
 
   return (
     <div className="max-w-[1320px] mx-auto px-6 py-10 space-y-8">
-      <div className="border-l-4 border-[var(--or)] pl-5">
+      <div className="border-l-4 border-[#C25E44] pl-5">
         <h1 className="font-display text-[clamp(36px,5vw,60px)] leading-none tracking-[-0.035em]">
           CONTACT &amp; SUPPORT
         </h1>
@@ -52,7 +52,7 @@ export function SupportPage() {
           <p className="text-[16px] text-[var(--muted)]">support@madvira.com</p>
           <a
             href="mailto:support@madvira.com"
-            className="inline-flex items-center justify-center h-12 px-6 rounded-full border-[1.5px] border-current text-[16px] font-semibold"
+            className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-[#163A34] hover:bg-[#C25E44] text-[#F6F3EC] text-xs font-semibold uppercase tracking-wider transition-colors"
           >
             Send an email
           </a>
@@ -67,7 +67,7 @@ export function SupportPage() {
             href="https://instagram.com/madvira.official"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center h-12 px-6 rounded-full border-[1.5px] border-current text-[16px] font-semibold"
+            className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-[#163A34] hover:bg-[#C25E44] text-[#F6F3EC] text-xs font-semibold uppercase tracking-wider transition-colors"
           >
             Open Instagram
           </a>

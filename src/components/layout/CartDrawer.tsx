@@ -4,6 +4,7 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 import { PROVISIONAL_POLICIES } from '../../data/policies';
 import { useCartStore } from '../../store/useCartStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { useUiStore } from '../../store/useUiStore';
 import { Drawer } from '../ui/Drawer';
 import { Button } from '../ui/Button';
@@ -12,7 +13,9 @@ export function CartDrawer() {
   const navigate = useNavigate();
   const isCartOpen = useUiStore((s) => s.isCartOpen);
   const closeCart = useUiStore((s) => s.closeCart);
+  const openAuth = useUiStore((s) => s.openAuth);
   const pushToast = useUiStore((s) => s.pushToast);
+  const user = useAuthStore((s) => s.user);
 
   const items = useCartStore((s) => s.items);
   const promo = useCartStore((s) => s.promo);
@@ -213,6 +216,11 @@ export function CartDrawer() {
               className="w-full rounded-lg"
               onClick={() => {
                 closeCart();
+                if (!user) {
+                  pushToast('Please sign in to place your order and track it in My Orders.', 'info');
+                  openAuth();
+                  return;
+                }
                 navigate('/checkout');
               }}
             >

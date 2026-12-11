@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
@@ -55,6 +55,7 @@ export function StyleAssistant() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [revealedAlternatives, setRevealedAlternatives] = useState<Record<string, boolean>>({});
+  const chatScrollRef = useRef<HTMLDivElement>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([
     {
       id: 'q-0',
@@ -63,6 +64,13 @@ export function StyleAssistant() {
       options: STEP_QUESTIONS[0].options,
     },
   ]);
+
+  useEffect(() => {
+    const el = chatScrollRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [turns, loading, revealedAlternatives]);
 
   const addItem = useCartStore((s) => s.addItem);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -195,7 +203,10 @@ export function StyleAssistant() {
         ))}
       </div>
 
-      <div className="border border-black/10 bg-white p-4 space-y-4 max-h-[420px] overflow-y-auto">
+      <div
+        ref={chatScrollRef}
+        className="border border-[#163A34]/15 rounded-xl bg-white p-4 space-y-4 h-[380px] overflow-y-auto scroll-smooth"
+      >
         {turns.map((turn) => (
           <div
             key={turn.id}

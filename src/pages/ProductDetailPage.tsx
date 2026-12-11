@@ -34,12 +34,14 @@ export function ProductDetailPage() {
   const [vtonOpen, setVtonOpen] = useState(false);
 
   const addItem = useCartStore((s) => s.addItem);
+  const user = useAuthStore((s) => s.user);
   const wishlistIds = useAuthStore((s) => s.wishlistIds);
   const toggleWishlist = useAuthStore((s) => s.toggleWishlist);
   const recentlyViewedIds = useCatalogStore((s) => s.recentlyViewedIds);
   const recordView = useCatalogStore((s) => s.recordView);
   const pushToast = useUiStore((s) => s.pushToast);
   const openCart = useUiStore((s) => s.openCart);
+  const openAuth = useUiStore((s) => s.openAuth);
 
   useEffect(() => {
     if (product) {
@@ -78,6 +80,11 @@ export function ProductDetailPage() {
 
   const handleBuyNow = () => {
     addItem(product, selectedSize, quantity);
+    if (!user) {
+      pushToast('Please sign in to place your order and track it in My Orders.', 'info');
+      openAuth();
+      return;
+    }
     navigate('/checkout');
   };
 
@@ -396,13 +403,13 @@ export function ProductDetailPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button size="sm" onClick={handleAddToCart}>
+          <Button size="sm" className="whitespace-nowrap" onClick={handleAddToCart}>
             Add to cart
           </Button>
           <button
             type="button"
             onClick={handleBuyNow}
-            className="h-9 px-3 rounded-lg bg-[#C25E44] text-white text-[11px] font-semibold uppercase tracking-wider"
+            className="h-9 px-3 rounded-lg bg-[#C25E44] text-white text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap"
           >
             Buy
           </button>

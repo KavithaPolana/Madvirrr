@@ -118,11 +118,11 @@ export function ProductCard({ product, listMode = false }: ProductCardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-[1fr_auto] gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
             <button
               type="button"
               onClick={handleAdd}
-              className="h-9 px-3 rounded-lg bg-[#163A34] hover:bg-[#C25E44] text-[#F6F3EC] text-xs font-semibold uppercase tracking-wider transition-colors"
+              className="h-9 px-3 rounded-lg bg-[#163A34] hover:bg-[#C25E44] text-[#F6F3EC] text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors"
             >
               Add to Cart
             </button>
@@ -130,7 +130,7 @@ export function ProductCard({ product, listMode = false }: ProductCardProps) {
               type="button"
               onClick={() => openVton(product.id)}
               title="Try this tee in the AI Virtual Trial Room"
-              className="h-9 px-3 rounded-lg border border-[#163A34]/25 bg-[#F6F3EC] hover:border-[#C25E44] hover:text-[#C25E44] text-[#163A34] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors"
+              className="h-9 px-3 rounded-lg border border-[#163A34]/25 bg-[#F6F3EC] hover:border-[#C25E44] hover:text-[#C25E44] text-[#163A34] text-xs font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#C25E44]" />
               <span>Try On</span>
