@@ -1,0 +1,32 @@
+:root {
+  /* Peaceful 2-Color Palette (No Black, White, or Gold):
+     Primary 1: Deep Pine (#163A34)
+     Primary 2: Warm Terracotta (#C25E44)
+     Surfaces: Warm Linen (#F6F3EC) & Oat Sand (#EDE7DB) */
+  --bg: #F6F3EC;
+  --surface: #EDE7DB;
+  --surface-2: #E4DDD0;
+  --ink: #163A34;
+  --muted: #4E5B56;
+  --line: #D8D0C2;
+  --or: #C25E44;
+  --teal: #163A34;
+  --ind: #163A34;
+  --gold: #C25E44;
+  --red: #C25E44;
+  --p1: #EDE7DB;
+  --p2: #EDE7DB;
+  --p3: #EDE7DB;
+  --p4: #EDE7DB;
+  --p5: #EDE7DB;
+
+  /* Compatibility aliases */
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --border: var(--line);
+  --accent: #C25E44;
+  --accent-hover: #AD4F37;
+  --success: #256D5B;
+  --error: #B93829;
+  --paper: #F6F3EC;
+}
